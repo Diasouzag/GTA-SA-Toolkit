@@ -1,0 +1,42 @@
+{$CLEO .cs}
+0000: NOP
+
+:LOOP
+wait 0
+if
+    is_key_pressed 0x75
+then
+    gosub @ACTION
+    jump @RELEASE
+end
+jump @LOOP
+
+:RELEASE
+wait 0
+if
+    is_key_pressed 0x75
+then
+    jump @RELEASE
+end
+jump @LOOP
+
+:ACTION
+request_model 105
+32@ = 0
+:WAIT_LOAD
+wait 0
+if
+    has_model_loaded 105
+then
+    print_now 'M_PASS' 1500 1
+    mark_model_as_no_longer_needed 105
+    return
+end
+if
+    32@ > 5000
+then
+    print_now 'M_FAIL' 1500 1
+    mark_model_as_no_longer_needed 105
+    return
+end
+jump @WAIT_LOAD

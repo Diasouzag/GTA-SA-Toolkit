@@ -1,0 +1,43 @@
+{$CLEO .cs}
+0000: NOP
+
+:LOOP
+wait 0
+if
+    is_key_pressed 0x76
+then
+    gosub @ACTION
+    jump @RELEASE
+end
+jump @LOOP
+
+:RELEASE
+wait 0
+if
+    is_key_pressed 0x76
+then
+    jump @RELEASE
+end
+jump @LOOP
+
+:ACTION
+0@ = get_cleo_shared_var 901
+if
+    0@ == 105105
+then
+    jump @REMOVE
+end
+print_now 'M_FAIL' 1500 1
+return
+:REMOVE
+1@ = get_cleo_shared_var 900
+set_cleo_shared_var 901 0
+if
+    does_char_exist 1@
+then
+    delete_char 1@
+    print_now 'M_PASS' 1500 1
+else
+    print_now 'M_FAIL' 1500 1
+end
+return

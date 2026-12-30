@@ -1,0 +1,101 @@
+{$CLEO .cs}
+0000: NOP
+
+// F6 tests the selected pedestrian. F7 removes it.
+// 5@ is the model ID. Change it before compiling to test another ped.
+5@ = 105
+4@ = -1
+
+:WAIT_KEY
+wait 0
+if
+    0AB0: key_pressed 0x75
+then
+    gosub @TEST
+    jump @RELEASE_F6
+end
+if
+    0AB0: key_pressed 0x76
+then
+    gosub @CLEANUP
+    0AD1: show_formatted_text_highpriority "Pedestrian removed" time 1500
+    jump @RELEASE_F7
+end
+jump @WAIT_KEY
+
+:RELEASE_F6
+wait 0
+if
+    0AB0: key_pressed 0x75
+then
+    jump @RELEASE_F6
+end
+jump @WAIT_KEY
+
+:RELEASE_F7
+wait 0
+if
+    0AB0: key_pressed 0x76
+then
+    jump @RELEASE_F7
+end
+jump @WAIT_KEY
+
+:TEST
+gosub @CLEANUP
+if
+    is_player_playing 0
+then
+    jump @REQUEST
+else
+    0AD1: show_formatted_text_highpriority "Player unavailable" time 2000
+    return
+end
+:REQUEST
+0247: request_model 5@
+32@ = 0
+
+:LOAD_WAIT
+wait 0
+if
+    0248: model 5@ available
+then
+    jump @SPAWN
+end
+if
+    32@ > 5000
+then
+    0249: release_model 5@
+    0AD1: show_formatted_text_highpriority "Model %d load timeout" time 2500 5@
+    return
+end
+jump @LOAD_WAIT
+
+:SPAWN
+01F5: 0@ = get_player_actor 0
+00A0: store_actor 0@ position_to 1@ 2@ 3@
+1@ += 2.0
+009A: 4@ = create_actor_pedtype 4 model 5@ at 1@ 2@ 3@
+if
+    056D: actor 4@ defined
+then
+    0AD1: show_formatted_text_highpriority "Model %d loaded; actor created" time 2500 5@
+else
+    4@ = -1
+    0AD1: show_formatted_text_highpriority "Model %d loaded; actor creation failed" time 2500 5@
+end
+0249: release_model 5@
+return
+
+:CLEANUP
+if
+    4@ <> -1
+then
+    if
+        056D: actor 4@ defined
+    then
+        009B: destroy_actor 4@
+    end
+    4@ = -1
+end
+return

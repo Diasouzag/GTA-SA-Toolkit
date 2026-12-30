@@ -1,0 +1,25 @@
+{$CLEO .cs}
+0000: NOP
+
+:LOOP
+wait 0
+if
+    is_key_pressed 0x75
+then
+    gosub @ACTION
+    jump @RELEASE
+end
+jump @LOOP
+
+:RELEASE
+wait 0
+if
+    is_key_pressed 0x75
+then
+    jump @RELEASE
+end
+jump @LOOP
+
+:ACTION
+print_now 'M_PASS' 1500 1
+return
